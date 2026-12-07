@@ -1,0 +1,72 @@
+{
+  "frame": "Paharganj worked example, frozen 2026-12-06, one deliberately selected branch",
+  "design": "listed_set",
+  "publication_year": 2025,
+  "depth": 2,
+  "protocols": {
+    "youtube": {
+      "query_slots": [
+        [
+          "area_food",
+          "en",
+          "Latn"
+        ],
+        [
+          "area_food",
+          "hi",
+          "Deva"
+        ],
+        [
+          "venue_area",
+          "en",
+          "Latn"
+        ],
+        [
+          "venue_area",
+          "hi",
+          "Deva"
+        ]
+      ],
+      "region": "IN"
+    },
+    "internet_archive": {
+      "query_slots": [
+        [
+          "area_food",
+          "en",
+          "Latn"
+        ],
+        [
+          "area_food",
+          "hi",
+          "Deva"
+        ],
+        [
+          "venue_area",
+          "en",
+          "Latn"
+        ],
+        [
+          "venue_area",
+          "hi",
+          "Deva"
+        ]
+      ]
+    }
+  },
+  "venues": [
+    {
+      "venue": "venue.json",
+      "runs": {
+        "youtube": {
+          "folder": "search"
+        },
+        "internet_archive": {
+          "folder": "internet-archive"
+        }
+      }
+    }
+  ],
+  "verification_rule": "Visual or audiovisual evidence identifies the specific listed branch. A mention or neighborhood alone is insufficient.",
+  "retrieval_schedule": "One saved run per platform on December 6, 2026, Pacific time; retrospective software demonstration."
+}

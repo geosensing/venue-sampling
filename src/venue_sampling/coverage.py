@@ -1,0 +1,133 @@
+"""Venue-level discoverability under one platform and fixed search protocol."""
+
+from collections import Counter
+from math import isfinite
+from pathlib import Path
+
+from .discovery import plan
+from .review import decisions
+from .storage import read
+
+
+def venue_result(folder, venue, platform, review=None):
+    """Read complete or partial search receipts offline."""
+    folder = Path(folder)
+    queries = plan(venue, platform)
+    if folder.exists() and any(folder.iterdir()):
+        if read(folder / "venue.json") != venue:
+            raise ValueError("Search folder and roster venue differ")
+        marker = folder / "platform.json"
+        recorded = read(marker) if marker.exists() else "youtube"
+        if recorded != platform:
+            raise ValueError("Search folder belongs to another platform")
+    candidates = set()
+    completed = 0
+    for index, params in enumerate(queries, 1):
+        path = folder / f"query-{index}.json"
+        if path.exists():
+            receipt = read(path)
+            if receipt["params"] != params:
+                raise ValueError("Receipt differs from planned query")
+            candidates.update(hit["video_id"] for hit in receipt["hits"])
+            completed += 1
+    pool = dict(
+        platform=platform,
+        venue_id=venue["venue_id"],
+        source=f"{platform}_search",
+        videos=[dict(video_id=vid) for vid in candidates],
+    )
+    rows = decisions(pool, review) if review is not None else {}
+    outcomes = [r["decision"] for r in rows.values()]
+    finished = completed == len(queries) and len(rows) == len(candidates)
+    if "verified" in outcomes:
+        status = "verified"
+    elif not finished:
+        status = "incomplete"
+    elif "ambiguous" in outcomes:
+        status = "ambiguous"
+    else:
+        status = "no_verified_match"
+    return dict(
+        venue_id=venue["venue_id"],
+        status=status,
+        queries_planned=len(queries),
+        queries_completed=completed,
+        candidates=len(candidates),
+        reviewed=len(rows),
+        verified=sum(v == "verified" for v in outcomes),
+    )
+
+
+def coverage(roster, platform):
+    """Estimate verified coverage for one platform and roster."""
+    roster = Path(roster)
+    spec = read(roster)
+    rows = []
+    seen = set()
+    designs = {"listed_set", "probability_sample"}
+    if spec["design"] not in designs or not spec["venues"]:
+        raise ValueError("Specify a nonempty eligible roster and its design")
+    protocol = spec["protocols"][platform]
+    for entry in spec["venues"]:
+        venue = read(roster.parent / entry["venue"])
+        if venue["venue_id"] in seen:
+            raise ValueError("Duplicate venue in roster")
+        seen.add(venue["venue_id"])
+        if (
+            venue["publication_year"] != spec["publication_year"]
+            or venue["depth"] != spec["depth"]
+        ):
+            raise ValueError("Mixed publication periods or query depths")
+        arms = [
+            [q["arm"], q["language"], q["script"]] for q in venue["queries"]
+        ]
+        if arms != protocol["query_slots"] or (
+            platform == "youtube" and venue["region"] != protocol["region"]
+        ):
+            raise ValueError("Search slots or region differ from protocol")
+        run = entry["runs"][platform]
+        review = (
+            read(roster.parent / run["review"]) if run.get("review") else None
+        )
+        result = venue_result(
+            roster.parent / run["folder"], venue, platform, review
+        )
+        pi = (
+            entry.get("inclusion_probability", 1)
+            if spec["design"] == "listed_set"
+            else entry["inclusion_probability"]
+        )
+        if (
+            type(pi) not in (int, float)
+            or not 0 < pi <= 1
+            or (spec["design"] == "listed_set" and pi != 1)
+        ):
+            raise ValueError("Invalid venue inclusion probability for design")
+        weight = 1 / pi
+        if not isfinite(weight):
+            raise ValueError("Nonfinite venue weight")
+        rows.append(dict(result, weight=weight))
+    weights = Counter()
+    for row in rows:
+        weights[row["status"]] += row["weight"]
+    total = sum(weights.values())
+    low = weights["verified"] / total
+    upper = low + weights["incomplete"] / total
+    return dict(
+        frame=spec["frame"],
+        verification_rule=spec["verification_rule"],
+        retrieval_schedule=spec["retrieval_schedule"],
+        depth=spec["depth"],
+        design=spec["design"],
+        platform=platform,
+        publication_year=spec["publication_year"],
+        protocol=protocol,
+        venues=rows,
+        counts=dict(Counter(r["status"] for r in rows)),
+        verified_share=low if not weights["incomplete"] else None,
+        completion_bounds=[low, upper],
+        upper_if_ambiguous_verify=(
+            weights["verified"] + weights["incomplete"] + weights["ambiguous"]
+        )
+        / total,
+    )

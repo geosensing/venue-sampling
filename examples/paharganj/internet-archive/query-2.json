@@ -1,0 +1,19 @@
+{
+  "params": {
+    "query": "mediatype:movies AND publicdate:[2025-01-01T00:00:00Z TO 2025-12-31T23:59:59Z] AND (\"पहाड़गंज\" AND \"दिल्ली\" AND \"छोले\" AND \"भटूरे\")",
+    "fields": [
+      "identifier",
+      "title",
+      "publicdate"
+    ],
+    "sorts": [
+      "identifier asc"
+    ],
+    "params": {
+      "page": 1,
+      "rows": 2
+    }
+  },
+  "retrieved_utc": "2026-12-07T04:43:01.644870+00:00",
+  "hits": []
+}

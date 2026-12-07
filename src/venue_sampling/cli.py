@@ -7,25 +7,28 @@ from pathlib import Path
 import webvtt
 
 from .archive import lookup
+from .coverage import coverage
+from .discovery import SOURCES
+from .discovery import plan as search_plan
+from .discovery import search
 from .outputs import targets
-from .player import player_cues
 from .sample import draw
 from .storage import read, save
-from .youtube import search, search_plan
+from .transcript import transcript
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     plan = sub.add_parser(
-        "plan", help="print the prespecified YouTube requests"
+        "plan", help="preview the exact requests without contacting a platform"
     )
     plan.add_argument("venue")
-    live = sub.add_parser(
-        "search", help="search YouTube and resume saved queries"
-    )
+    live = sub.add_parser("search", help="run or resume a platform search")
     live.add_argument("venue")
     live.add_argument("folder")
+    for cmd in (plan, live):
+        cmd.add_argument("--platform", choices=SOURCES, default="youtube")
     archive = sub.add_parser(
         "archive", help="match terms in a frozen metadata export"
     )
@@ -48,18 +51,18 @@ def main():
         "--source", required=True, help="caption track provenance"
     )
     cues.add_argument("--term", required=True, action="append")
-    player = sub.add_parser(
-        "player-cues",
-        help="search the public watch-page transcript using local Chrome",
+    track = sub.add_parser(
+        "transcript",
+        help="get a YouTube transcript, optionally filter by term",
     )
-    player.add_argument("video_id")
-    player.add_argument(
-        "--term",
+    track.add_argument("video_id")
+    track.add_argument(
+        "--language",
         action="append",
-        default=[],
-        help="omit to return every displayed cue",
+        required=True,
+        help="track language, repeat in preference order",
     )
-    player.add_argument("--port", type=int, default=9222)
+    track.add_argument("--term", action="append", default=[])
     outputs = sub.add_parser(
         "targets", help="plan outputs for a saved video draw"
     )
@@ -70,20 +73,45 @@ def main():
         choices=["transcript", "comments", "frame", "audio"],
     )
     outputs.add_argument("--clip-seconds", type=int, default=5)
+    report = sub.add_parser(
+        "coverage",
+        help="summarize all eligible venue rows from saved receipts",
+    )
+    report.add_argument("roster")
+    report.add_argument(
+        "--table", action="store_true", help="show one readable row per venue"
+    )
+    report.add_argument("--platform", required=True, choices=SOURCES)
     args = parser.parse_args()
     try:
-        if args.action == "plan":
-            result = search_plan(read(args.venue))
+        if args.action == "coverage":
+            result = coverage(args.roster, args.platform)
+            if args.table:
+                print("Venue | Queries | Candidates | Reviewed | Outcome")
+                for row in result["venues"]:
+                    progress = (
+                        "{queries_completed}/{queries_planned}".format_map(row)
+                    )
+                    print(
+                        row["venue_id"],
+                        progress,
+                        row["candidates"],
+                        row["reviewed"],
+                        row["status"],
+                        sep=" | ",
+                    )
+                share = result["verified_share"]
+                label = "unresolved" if share is None else f"{share:.1%}"
+                lo, hi = result["completion_bounds"]
+                print(f"Verified share: {label}.")
+                print(f"Completion bounds: {lo:.1%} to {hi:.1%}.")
+                return
+        elif args.action == "plan":
+            result = search_plan(read(args.venue), args.platform)
         elif args.action == "search":
-            result = search(read(args.venue), args.folder)
-        elif args.action == "player-cues":
-            try:
-                result = player_cues(args.video_id, args.term, args.port)
-            except ImportError:
-                parser.exit(
-                    1,
-                    "Install venue-sampling[player] to read player cues\n",
-                )
+            result = search(read(args.venue), args.folder, args.platform)
+        elif args.action == "transcript":
+            result = transcript(args.video_id, args.language, args.term)
         elif args.action == "targets":
             result = targets(read(args.draw), args.products, args.clip_seconds)
         elif args.action == "archive":

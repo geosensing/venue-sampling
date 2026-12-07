@@ -3,12 +3,13 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from venue_sampling.chapters import description_chapters
+from venue_sampling.discovery import search
 from venue_sampling.outputs import targets
 from venue_sampling.sample import draw
 from venue_sampling.storage import read
-from venue_sampling.youtube import search
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/paharganj"
 
@@ -49,21 +50,25 @@ class VenueTest(unittest.TestCase):
                 return [{"id": {"videoId": "abcdef12345"}}]
             return []
 
-        with tempfile.TemporaryDirectory() as d:
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch("venue_sampling.youtube.request", side_effect=fetch),
+        ):
+
             with self.assertRaises(ValueError):
-                search(venue, d, fetch)
+                search(venue, d)
             self.assertFalse((Path(d) / "candidates.json").exists())
-            result = search(venue, d, fetch)
+            result = search(venue, d)
             self.assertEqual(calls, ["search"] * 5 + ["videos"])
             self.assertEqual(len(result["videos"]), 1)
             self.assertEqual(
                 [h["query"] for h in result["videos"][0]["hits"]], [2, 3, 4]
             )
             self.assertIsNone(result["videos"][0]["metadata"])
-            self.assertEqual(search(venue, d, fetch), result)
+            self.assertEqual(search(venue, d), result)
             self.assertEqual(len(calls), 6)
             with self.assertRaises(ValueError):
-                search(dict(venue, depth=5), d, fetch)
+                search(dict(venue, depth=5), d)
 
     def test_output_choices_leave_selection_and_frame_fixed(self):
         pool, review = read(EXAMPLE / "archive.json"), read(

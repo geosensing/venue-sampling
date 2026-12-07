@@ -3,29 +3,18 @@
 import json
 import random
 
+from .review import decisions
+
 
 def draw(pool, review, seed, count):
     if count < 1:
         raise ValueError("Sample size must be positive")
-    if any(
-        review[key] != pool[key] for key in ("platform", "venue_id", "source")
-    ):
-        raise ValueError("Review belongs to a different pool")
     videos = {v["video_id"]: v for v in pool["videos"]}
-    rows = {r["video_id"]: r for r in review["videos"]}
-    if (
-        rows.keys() != videos.keys()
-        or len(rows) != len(review["videos"])
-        or len(videos) != len(pool["videos"])
-    ):
+    rows = decisions(pool, review)
+    if rows.keys() != videos.keys() or len(videos) != len(pool["videos"]):
         raise ValueError("Require exactly one review per candidate")
     verified = []
     for vid, row in sorted(rows.items()):
-        if (
-            row["decision"] not in ("verified", "ambiguous", "excluded")
-            or not row["evidence"].strip()
-        ):
-            raise ValueError(f"Incomplete review for {vid}")
         if row["decision"] == "verified":
             window = row.get("window")
             if window is not None:
@@ -35,6 +24,7 @@ def draw(pool, review, seed, count):
                     type(start) is int
                     and type(end) is int
                     and metadata
+                    and metadata.get("duration_s") is not None
                     and 0 <= start < end <= metadata["duration_s"]
                     and window["kind"] in {"instant", "interval"}
                     and (window["kind"] != "instant" or end == start + 1)
