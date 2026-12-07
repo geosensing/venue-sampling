@@ -1,0 +1,15 @@
+{
+  "publication_year": 2025,
+  "region": "IN",
+  "timezone": "Asia/Kolkata",
+  "depth": 2,
+  "platforms": ["youtube"],
+  "verification_rule": "Verify a visible visit to the listed branch using branch-specific evidence such as its storefront address.",
+  "retrieval_schedule": "Offline planning example. A live study must fix its retrieval schedule before collection.",
+  "queries": [
+    {"arm":"area_food","language":"en","script":"Latn","text":"{area} Delhi chole bhature"},
+    {"arm":"area_food","language":"hi","script":"Deva","text":"{area_hi} दिल्ली छोले भटूरे"},
+    {"arm":"venue_area","language":"en","script":"Latn","text":"{name} {area} Delhi"},
+    {"arm":"venue_area","language":"hi","script":"Deva","text":"सीता राम दीवान चंद {area_hi} दिल्ली"}
+  ]
+}

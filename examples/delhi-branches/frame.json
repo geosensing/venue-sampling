@@ -1,0 +1,51 @@
+{
+  "frame_id": "sita-ram-delhi-directory-2026-12-06",
+  "target_population": "Distinct Delhi branches listed by Sita Ram Diwan Chand on December 6, 2026",
+  "eligibility_rule": "One physical branch per Delhi address in the directory, including locations labeled takeaway. Collapse duplicate links to the same branch.",
+  "source": "https://www.sitaramdiwanchand.co.in/locate-us.php",
+  "as_of": "2026-12-06",
+  "venues": [
+    {
+      "venue_id": "kamla-nagar",
+      "name": "Sita Ram Diwan Chand",
+      "area": "Kamla Nagar",
+      "area_hi": "कमला नगर",
+      "address": "E-123, Kamla Nagar, Delhi"
+    },
+    {
+      "venue_id": "krishna-nagar",
+      "name": "Sita Ram Diwan Chand",
+      "area": "Krishna Nagar",
+      "area_hi": "कृष्णा नगर",
+      "address": "383/10b, East Azad Nagar, Krishna Nagar, Delhi"
+    },
+    {
+      "venue_id": "lajpat-nagar",
+      "name": "Sita Ram Diwan Chand",
+      "area": "Lajpat Nagar",
+      "area_hi": "लाजपत नगर",
+      "address": "G-23, Block G, Lajpat Nagar II, New Delhi"
+    },
+    {
+      "venue_id": "laxmi-nagar",
+      "name": "Sita Ram Diwan Chand",
+      "area": "Laxmi Nagar",
+      "area_hi": "लक्ष्मी नगर",
+      "address": "S512A, School Block, Nehru Enclave, Shakarpur, Delhi"
+    },
+    {
+      "venue_id": "paharganj",
+      "name": "Sita Ram Diwan Chand",
+      "area": "Paharganj",
+      "area_hi": "पहाड़गंज",
+      "address": "2243 Raj Guru Marg, Chuna Mandi, New Delhi"
+    },
+    {
+      "venue_id": "sadiq-nagar",
+      "name": "Sita Ram Diwan Chand",
+      "area": "Sadiq Nagar",
+      "area_hi": "सादिक नगर",
+      "address": "C-36, Block C, Sanwal Nagar, New Delhi"
+    }
+  ]
+}

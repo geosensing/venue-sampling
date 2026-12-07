@@ -1,0 +1,24 @@
+{
+  "frame": {
+    "frame_id": "sita-ram-delhi-directory-2026-12-06",
+    "target_population": "Distinct Delhi branches listed by Sita Ram Diwan Chand on December 6, 2026",
+    "eligibility_rule": "One physical branch per Delhi address in the directory, including locations labeled takeaway. Collapse duplicate links to the same branch.",
+    "source": "https://www.sitaramdiwanchand.co.in/locate-us.php",
+    "as_of": "2026-12-06"
+  },
+  "frame_sha256": "b44e1c3182196f23bbc787964cac9e2738a25e3d8a0701548bdd0f925fec6abe",
+  "method": "simple_random_without_replacement",
+  "seed": 2026,
+  "frame_size": 6,
+  "sample_size": 1,
+  "inclusion_probability": 0.16666666666666666,
+  "selected": [
+    {
+      "venue_id": "kamla-nagar",
+      "name": "Sita Ram Diwan Chand",
+      "area": "Kamla Nagar",
+      "area_hi": "कमला नगर",
+      "address": "E-123, Kamla Nagar, Delhi"
+    }
+  ]
+}

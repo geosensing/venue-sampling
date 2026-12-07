@@ -1,0 +1,37 @@
+{
+  "venue_id": "kamla-nagar",
+  "name": "Sita Ram Diwan Chand",
+  "area": "Kamla Nagar",
+  "area_hi": "कमला नगर",
+  "address": "E-123, Kamla Nagar, Delhi",
+  "publication_year": 2025,
+  "depth": 2,
+  "region": "IN",
+  "timezone": "Asia/Kolkata",
+  "queries": [
+    {
+      "arm": "area_food",
+      "language": "en",
+      "script": "Latn",
+      "text": "Kamla Nagar Delhi chole bhature"
+    },
+    {
+      "arm": "area_food",
+      "language": "hi",
+      "script": "Deva",
+      "text": "कमला नगर दिल्ली छोले भटूरे"
+    },
+    {
+      "arm": "venue_area",
+      "language": "en",
+      "script": "Latn",
+      "text": "Sita Ram Diwan Chand Kamla Nagar Delhi"
+    },
+    {
+      "arm": "venue_area",
+      "language": "hi",
+      "script": "Deva",
+      "text": "सीता राम दीवान चंद कमला नगर दिल्ली"
+    }
+  ]
+}

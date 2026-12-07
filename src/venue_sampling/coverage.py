@@ -67,6 +67,16 @@ def coverage(roster, platform):
     designs = {"listed_set", "probability_sample"}
     if spec["design"] not in designs or not spec["venues"]:
         raise ValueError("Specify a nonempty eligible roster and its design")
+    draw = (
+        read(roster.parent / spec["venue_draw"])
+        if "venue_draw" in spec
+        else None
+    )
+    if draw and (
+        spec["frame"] != draw["frame"]["frame_id"]
+        or spec["design"] != "probability_sample"
+    ):
+        raise ValueError("Roster does not match its frozen venue draw")
     protocol = spec["protocols"][platform]
     for entry in spec["venues"]:
         venue = read(roster.parent / entry["venue"])
@@ -107,6 +117,19 @@ def coverage(roster, platform):
         if not isfinite(weight):
             raise ValueError("Nonfinite venue weight")
         rows.append(dict(result, weight=weight))
+    if draw is not None:
+        selected = {r["venue_id"] for r in draw["selected"]}
+        if (
+            seen != selected
+            or len(seen) != draw["sample_size"]
+            or any(
+                e["inclusion_probability"] != draw["inclusion_probability"]
+                for e in spec["venues"]
+            )
+        ):
+            raise ValueError(
+                "Roster omits or changes a sampled venue or its weight"
+            )
     weights = Counter()
     for row in rows:
         weights[row["status"]] += row["weight"]
@@ -115,6 +138,8 @@ def coverage(roster, platform):
     upper = low + weights["incomplete"] / total
     return dict(
         frame=spec["frame"],
+        frame_size=draw["frame_size"] if draw else None,
+        sample_size=len(rows),
         verification_rule=spec["verification_rule"],
         retrieval_schedule=spec["retrieval_schedule"],
         depth=spec["depth"],

@@ -1,0 +1,47 @@
+{
+  "publication_year": 2025,
+  "depth": 2,
+  "verification_rule": "Verify a visible visit to the listed branch using branch-specific evidence such as its storefront address.",
+  "retrieval_schedule": "Offline planning example. A live study must fix its retrieval schedule before collection.",
+  "frame": "sita-ram-delhi-directory-2026-12-06",
+  "design": "probability_sample",
+  "venue_draw": "venue-draw.json",
+  "protocols": {
+    "youtube": {
+      "query_slots": [
+        [
+          "area_food",
+          "en",
+          "Latn"
+        ],
+        [
+          "area_food",
+          "hi",
+          "Deva"
+        ],
+        [
+          "venue_area",
+          "en",
+          "Latn"
+        ],
+        [
+          "venue_area",
+          "hi",
+          "Deva"
+        ]
+      ],
+      "region": "IN"
+    }
+  },
+  "venues": [
+    {
+      "venue": "venues/0001.json",
+      "inclusion_probability": 0.16666666666666666,
+      "runs": {
+        "youtube": {
+          "folder": "runs/youtube/0001"
+        }
+      }
+    }
+  ]
+}

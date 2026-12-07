@@ -11,6 +11,7 @@ from .coverage import coverage
 from .discovery import SOURCES
 from .discovery import plan as search_plan
 from .discovery import search
+from .frame import prepare, sample_venues
 from .outputs import targets
 from .sample import draw
 from .storage import read, save
@@ -20,6 +21,20 @@ from .transcript import transcript
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    venues = sub.add_parser(
+        "sample-venues",
+        help="draw branches from a dated eligible frame offline",
+    )
+    venues.add_argument("frame")
+    venues.add_argument("--count", required=True, type=int)
+    venues.add_argument("--seed", required=True, type=int)
+    prep = sub.add_parser(
+        "prepare",
+        help="turn a venue draw and protocol into an offline study roster",
+    )
+    prep.add_argument("draw")
+    prep.add_argument("protocol")
+    prep.add_argument("folder")
     plan = sub.add_parser(
         "plan", help="preview the exact requests without contacting a platform"
     )
@@ -84,7 +99,11 @@ def main():
     report.add_argument("--platform", required=True, choices=SOURCES)
     args = parser.parse_args()
     try:
-        if args.action == "coverage":
+        if args.action == "sample-venues":
+            result = sample_venues(args.frame, args.count, args.seed)
+        elif args.action == "prepare":
+            result = prepare(read(args.draw), read(args.protocol), args.folder)
+        elif args.action == "coverage":
             result = coverage(args.roster, args.platform)
             if args.table:
                 print("Venue | Queries | Candidates | Reviewed | Outcome")
