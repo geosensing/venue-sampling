@@ -1,0 +1,24 @@
+{
+  "platform": "youtube",
+  "venue_id": "delhi-paharganj-2243",
+  "source": "archive_description_lookup",
+  "interval_rule": "For the demonstration, admit one inspected whole-second instant per video. An exclusive end one second later encodes a singleton on the integer-second grid.",
+  "videos": [
+    {
+      "video_id": "cRmxO_oOvZ8",
+      "decision": "verified",
+      "evidence": "At 02:10 the creator's on-screen label names the Paharganj shop. The signed entrance and adjacent red shopfront match the independently legible 2243 storefront in the Foodkars footage. The creator lists 2243 as the first of three stops.",
+      "start_s": 130, "end_s": 131,
+      "source_url": "https://www.youtube.com/watch?v=cRmxO_oOvZ8&t=130s",
+      "visible_light": "daylight", "filmed_local_date": null, "filmed_local_time": null
+    },
+    {
+      "video_id": "m2ZTsXpDoHI",
+      "decision": "verified",
+      "evidence": "At 01:40 the storefront sign reads SITA RAM DIWAN CHAND and gives 2243, Chuna Mandi, Paharganj. The address also appears in the creator's list of tour stops.",
+      "start_s": 100, "end_s": 101,
+      "source_url": "https://www.youtube.com/watch?v=m2ZTsXpDoHI&t=100s",
+      "visible_light": "daylight", "filmed_local_date": null, "filmed_local_time": null
+    }
+  ]
+}

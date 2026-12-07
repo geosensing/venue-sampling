@@ -1,0 +1,24 @@
+{
+  "params": {
+    "part": "snippet",
+    "type": "video",
+    "order": "relevance",
+    "q": "Paharganj Delhi chole bhature",
+    "regionCode": "IN",
+    "relevanceLanguage": "en",
+    "maxResults": 2,
+    "publishedAfter": "2025-01-01T00:00:00Z",
+    "publishedBefore": "2025-12-31T23:59:59Z"
+  },
+  "retrieved_utc": "2026-12-07T04:25:32.722848+00:00",
+  "hits": [
+    {
+      "rank": 1,
+      "video_id": "WxOM4S_DA_Y"
+    },
+    {
+      "rank": 2,
+      "video_id": "t2Qc0u9YnZk"
+    }
+  ]
+}

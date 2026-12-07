@@ -1,0 +1,41 @@
+{
+  "platform": "youtube",
+  "venue_id": "delhi-paharganj-2243",
+  "source": "archive_description_lookup",
+  "archive_sha256": "a5655ab12f83787264de135aed04cc9700084e7b43ecdf9b8e6abe4d7e7ee8e4",
+  "archive_videos": 1205,
+  "publication_year": 2025,
+  "required_terms": [
+    "2243",
+    "Paharganj",
+    "Sita Ram"
+  ],
+  "videos": [
+    {
+      "video_id": "cRmxO_oOvZ8",
+      "metadata": {
+        "title": "Best Breakfast In Delhi |Famous Dhaba Food Delhi | Street Food | Oyefoodiesingh",
+        "description_chapters": [],
+        "channel_id": "UCjx_hRO4cIbYSrI-w7UZL1A",
+        "published_utc": "2025-12-05T13:45:08Z",
+        "duration_s": 1316,
+        "audio_language": "hi",
+        "recording_date_reported": null,
+        "caption_flag": "false"
+      }
+    },
+    {
+      "video_id": "m2ZTsXpDoHI",
+      "metadata": {
+        "title": "Street food of Paharganj | SIta Ram Diwan CHand | Banke Bihari | Mutan MOth | 4K",
+        "description_chapters": [],
+        "channel_id": "UCq8p9kZeUf1p8biIcL1-q2A",
+        "published_utc": "2025-09-30T13:14:22Z",
+        "duration_s": 1143,
+        "audio_language": "hi",
+        "recording_date_reported": null,
+        "caption_flag": "false"
+      }
+    }
+  ]
+}

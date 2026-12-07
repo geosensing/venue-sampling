@@ -6,3 +6,11 @@
 /ms/*.log
 /ms/*.out
 /ms/*.xdv
+__pycache__/
+*.egg-info/
+.venv/
+build/
+dist/
+
+.search.lock
+/data/transcripts/

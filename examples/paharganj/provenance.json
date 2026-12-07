@@ -1,0 +1,8 @@
+{
+  "archive_snapshot": "https://github.com/soodoku/mw_youtube/blob/c521ac6ce02270bf17650cbfbee8d6d5088850fe/data/delhi_2025_street_food/video_metadata.jsonl",
+  "archive_selection": "Purposive demonstration using the name, street number and locality of one known shop.",
+  "player_observations": [
+    {"video_id":"cRmxO_oOvZ8","transcript_language":"hi","player_cues":188,"first_cue_s":11,"last_cue_s":1308,"creator_description_chapters":0,"named_player_chapter_observed":false},
+    {"video_id":"m2ZTsXpDoHI","transcript_language":"hi","player_cues":157,"first_cue_s":0,"last_cue_s":1138,"creator_description_chapters":0,"named_player_chapter_observed":false}
+  ]
+}

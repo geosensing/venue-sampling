@@ -1,0 +1,16 @@
+{
+  "query": 4,
+  "params": {
+    "part": "snippet",
+    "type": "video",
+    "order": "relevance",
+    "q": "सीता राम दीवान चंद पहाड़गंज दिल्ली",
+    "regionCode": "IN",
+    "relevanceLanguage": "hi",
+    "maxResults": 2,
+    "publishedAfter": "2025-01-01T00:00:00Z",
+    "publishedBefore": "2025-12-31T23:59:59Z"
+  },
+  "observed_utc": "2026-12-07T04:28:40.828166+00:00",
+  "error": "YouTube search HTTP 429 rateLimitExceeded"
+}

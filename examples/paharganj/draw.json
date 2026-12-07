@@ -1,0 +1,16 @@
+{
+  "platform": "youtube",
+  "venue_id": "delhi-paharganj-2243",
+  "source": "archive_description_lookup",
+  "seed": 2025,
+  "candidates": 2,
+  "verified_videos": 2,
+  "selected": [
+    {
+      "video_id": "cRmxO_oOvZ8",
+      "playback_s": 130,
+      "video_probability": 0.5,
+      "second_probability_given_video": 1.0
+    }
+  ]
+}

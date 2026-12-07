@@ -1,0 +1,24 @@
+{
+  "params": {
+    "part": "snippet",
+    "type": "video",
+    "order": "relevance",
+    "q": "पहाड़गंज दिल्ली छोले भटूरे",
+    "regionCode": "IN",
+    "relevanceLanguage": "hi",
+    "maxResults": 2,
+    "publishedAfter": "2025-01-01T00:00:00Z",
+    "publishedBefore": "2025-12-31T23:59:59Z"
+  },
+  "retrieved_utc": "2026-12-07T04:25:33.133041+00:00",
+  "hits": [
+    {
+      "rank": 1,
+      "video_id": "qIXAGf5Sp44"
+    },
+    {
+      "rank": 2,
+      "video_id": "WxOM4S_DA_Y"
+    }
+  ]
+}

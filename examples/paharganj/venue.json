@@ -1,0 +1,16 @@
+{
+  "venue_id": "delhi-paharganj-2243",
+  "name": "Sita Ram Diwan Chand",
+  "address": "2243 Raj Guru Marg, Chuna Mandi, Paharganj, Delhi",
+  "source": "https://www.sitaramdiwanchand.co.in/locate-us.php",
+  "timezone": "Asia/Kolkata",
+  "region": "IN",
+  "publication_year": 2025,
+  "depth": 2,
+  "queries": [
+    {"arm":"area_food","language":"en","script":"Latn","text":"Paharganj Delhi chole bhature"},
+    {"arm":"area_food","language":"hi","script":"Deva","text":"पहाड़गंज दिल्ली छोले भटूरे"},
+    {"arm":"venue_area","language":"en","script":"Latn","text":"Sita Ram Diwan Chand Paharganj Delhi"},
+    {"arm":"venue_area","language":"hi","script":"Deva","text":"सीता राम दीवान चंद पहाड़गंज दिल्ली"}
+  ]
+}
