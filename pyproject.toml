@@ -13,7 +13,7 @@ keywords = ["sampling", "venues", "YouTube", "research"]
 classifiers = ["Intended Audience :: Science/Research", "Programming Language :: Python :: 3"]
 description = "Search for and sample documented video visits to listed venues"
 requires-python = ">=3.13"
-dependencies = ["youtube-transcript-api>=1.2,<2", "google-api-python-client>=2.190,<3", "internetarchive>=5.10,<6", "requests>=2.32,<3", "webvtt-py>=0.5,<0.6", "isodate>=0.7,<1"]
+dependencies = ["youtube-transcript-api>=1.2,<2", "google-api-python-client>=2.190,<3", "internetarchive>=5.10,<6", "requests>=2.32,<3", "webvtt-py>=0.5,<0.9", "isodate>=0.7,<1"]
 
 
 [project.urls]
