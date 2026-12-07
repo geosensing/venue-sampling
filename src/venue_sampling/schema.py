@@ -10,6 +10,8 @@ class VenueRow(TypedDict):
 
 
 class FrameInfo(TypedDict):
+    """Provenance and eligibility rules for a frozen venue list."""
+
     frame_id: str
     target_population: str
     eligibility_rule: str
@@ -18,10 +20,14 @@ class FrameInfo(TypedDict):
 
 
 class VenueFrame(FrameInfo):
+    """Frame metadata and eligible branches."""
+
     venues: list[VenueRow]
 
 
 class VenueDraw(TypedDict):
+    """Selected branches and their common design probability."""
+
     frame: FrameInfo
     frame_sha256: str
     method: str
@@ -33,6 +39,8 @@ class VenueDraw(TypedDict):
 
 
 class Query(TypedDict):
+    """Terms, language, script, and search arm for a single request."""
+
     arm: str
     language: str
     script: str
@@ -40,6 +48,8 @@ class Query(TypedDict):
 
 
 class SearchProtocol(TypedDict):
+    """Platform effort and verification rules applied to each selected branch."""
+
     publication_year: int
     region: str
     timezone: str

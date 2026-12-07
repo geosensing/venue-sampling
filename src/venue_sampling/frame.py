@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import os
 import random
 from datetime import date
 from pathlib import Path
@@ -14,7 +13,19 @@ from .storage import save
 
 
 def sample_venues(frame_path: str | Path, count: int, seed: int) -> VenueDraw:
-    """Sample distinct branches from a frozen JSON frame."""
+    """Sample distinct branches from a frozen JSON frame.
+
+    Args:
+        frame_path: Path to the dated eligible venue frame.
+        count: Number of distinct units to select.
+        seed: Integer seed for reproducing the draw.
+
+    Returns:
+        Selected venue rows, inclusion probability, and frame fingerprint.
+
+    Raises:
+        ValueError: The frame, requested sample size, or seed is invalid.
+    """
     path = Path(frame_path)
     raw = path.read_bytes()
     frame: VenueFrame = json.loads(raw)
@@ -40,29 +51,39 @@ def sample_venues(frame_path: str | Path, count: int, seed: int) -> VenueDraw:
         raise ValueError(f"Draw size must be between 1 and {size}")
     if type(seed) is not int:
         raise ValueError("Use an integer seed")
-    ids = random.Random(seed).sample(sorted(rows), count)
-    return dict(
-        frame=dict(
-            frame_id=frame["frame_id"],
-            target_population=frame["target_population"],
-            eligibility_rule=frame["eligibility_rule"],
-            source=frame["source"],
-            as_of=frame["as_of"],
-        ),
-        frame_sha256=hashlib.sha256(raw).hexdigest(),
-        method="simple_random_without_replacement",
-        seed=seed,
-        frame_size=size,
-        sample_size=count,
-        inclusion_probability=count / size,
-        selected=[rows[vid] for vid in ids],
-    )
+    ids = random.Random(seed).sample(sorted(rows), count)  # noqa: S311 — reproducible survey draw
+    return {
+        "frame": {
+            "frame_id": frame["frame_id"],
+            "target_population": frame["target_population"],
+            "eligibility_rule": frame["eligibility_rule"],
+            "source": frame["source"],
+            "as_of": frame["as_of"],
+        },
+        "frame_sha256": hashlib.sha256(raw).hexdigest(),
+        "method": "simple_random_without_replacement",
+        "seed": seed,
+        "frame_size": size,
+        "sample_size": count,
+        "inclusion_probability": count / size,
+        "selected": [rows[vid] for vid in ids],
+    }
 
 
-def prepare(
-    sample: VenueDraw, protocol: SearchProtocol, folder: str | Path
-) -> dict:
-    """Write the exact sampled venues, query inputs, and coverage roster."""
+def prepare(sample: VenueDraw, protocol: SearchProtocol, folder: str | Path) -> dict:
+    """Write the exact sampled venues, query inputs, and coverage roster.
+
+    Args:
+        sample: Saved draw containing selected units.
+        protocol: Search, verification, and retrieval rules.
+        folder: Directory for this study or search run.
+
+    Returns:
+        Roster linking the selected venues to their search runs.
+
+    Raises:
+        ValueError: The draw, protocol, or requested study directory is invalid.
+    """
     selected = sample["selected"]
     size = sample["frame_size"]
     n = sample["sample_size"]
@@ -77,14 +98,11 @@ def prepare(
     platforms = protocol["platforms"]
     if not platforms or len(set(platforms)) != len(platforms):
         raise ValueError("Specify distinct platforms")
-    slots = [
-        [q[k] for k in ("arm", "language", "script")]
-        for q in protocol["queries"]
-    ]
-    protocols = {p: dict(query_slots=slots) for p in platforms}
+    slots = [[q[k] for k in ("arm", "language", "script")] for q in protocol["queries"]]
+    protocols: dict[str, dict] = {p: {"query_slots": slots} for p in platforms}
     if "youtube" in protocols:
         protocols["youtube"]["region"] = protocol["region"]
-    roster = {
+    roster: dict = {
         k: protocol[k]
         for k in (
             "publication_year",
@@ -102,9 +120,7 @@ def prepare(
     )
     folder = Path(folder)
     if folder.exists():
-        raise ValueError(
-            "Choose a new study directory to preserve earlier draws"
-        )
+        raise ValueError("Choose a new study directory to preserve earlier draws")
     folder.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=folder.parent) as tmp:
         stage = Path(tmp) / "study"
@@ -112,8 +128,7 @@ def prepare(
         save(stage / "protocol.json", protocol)
         for i, row in enumerate(selected, 1):
             queries = [
-                dict(q, text=q["text"].format_map(row))
-                for q in protocol["queries"]
+                dict(q, text=q["text"].format_map(row)) for q in protocol["queries"]
             ]
             venue = dict(
                 row,
@@ -127,13 +142,11 @@ def prepare(
             runs = {}
             for p in platforms:
                 plan(venue, p)
-                runs[p] = dict(folder=f"runs/{p}/{i:04}")
+                runs[p] = {"folder": f"runs/{p}/{i:04}"}
             save(stage / venue_path, venue)
             roster["venues"].append(
-                dict(
-                    venue=venue_path, inclusion_probability=n / size, runs=runs
-                )
+                {"venue": venue_path, "inclusion_probability": n / size, "runs": runs}
             )
         save(stage / "roster.json", roster)
-        os.rename(stage, folder)
+        stage.rename(folder)
     return roster

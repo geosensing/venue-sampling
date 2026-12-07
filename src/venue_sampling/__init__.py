@@ -7,11 +7,11 @@ from .outputs import targets
 from .sample import draw
 
 __all__ = [
-    "sample_venues",
-    "prepare",
     "coverage",
     "draw",
     "plan",
+    "prepare",
+    "sample_venues",
     "search",
     "targets",
 ]

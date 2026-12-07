@@ -6,7 +6,21 @@ import random
 from .review import decisions
 
 
-def draw(pool, review, seed, count):
+def draw(pool: dict, review: dict, seed: int, count: int) -> dict:
+    """Select distinct verified videos for one branch.
+
+    Args:
+        pool: Candidate videos for a single branch and source.
+        review: Candidate decisions and the evidence for each.
+        seed: Integer seed for reproducing the draw.
+        count: Number of distinct units to select.
+
+    Returns:
+        Selected video IDs, conditional probabilities, and verified playback windows.
+
+    Raises:
+        ValueError: A review, playback window, or sample size is invalid.
+    """
     if count < 1:
         raise ValueError("Sample size must be positive")
     videos = {v["video_id"]: v for v in pool["videos"]}
@@ -31,30 +45,41 @@ def draw(pool, review, seed, count):
                 ):
                     raise ValueError(f"Invalid visit window for {vid}")
             verified.append(vid)
-    rng = random.Random(seed)
-    selected = []
+    rng = random.Random(seed)  # noqa: S311 — reproducible survey draw
     n = min(count, len(verified))
-    for vid in rng.sample(verified, n):
-        selected.append(
-            dict(
-                video_id=vid,
-                window=rows[vid].get("window"),
-                video_probability=n / len(verified),
-            )
-        )
-    return dict(
-        platform=pool["platform"],
-        venue_id=pool["venue_id"],
-        source=pool["source"],
-        seed=seed,
-        candidates=len(rows),
-        verified_videos=len(verified),
-        selected=selected,
-    )
+    selected = [
+        {
+            "video_id": vid,
+            "window": rows[vid].get("window"),
+            "video_probability": n / len(verified),
+        }
+        for vid in rng.sample(verified, n)
+    ]
+    return {
+        "platform": pool["platform"],
+        "venue_id": pool["venue_id"],
+        "source": pool["source"],
+        "seed": seed,
+        "candidates": len(rows),
+        "verified_videos": len(verified),
+        "selected": selected,
+    }
 
 
-def draw_start(sample, video, width):
-    """Draw uniformly over integer starts whose full width fits the window."""
+def draw_start(sample: dict, video: dict, width: int) -> dict | None:
+    """Draw uniformly over integer starts whose full width fits the window.
+
+    Args:
+        sample: Saved draw containing selected units.
+        video: Selected video and verified playback window.
+        width: Number of consecutive playback seconds required.
+
+    Returns:
+        A sampled start and its probability, or None if the interval is too short.
+
+    Raises:
+        ValueError: The requested width is less than one second.
+    """
     start, end = video["window"]["start_s"], video["window"]["end_s"]
     choices = end - start - width + 1
     if width < 1:
@@ -70,5 +95,5 @@ def draw_start(sample, video, width):
         end,
         width,
     ]
-    t = start + random.Random(json.dumps(key)).randrange(choices)
-    return dict(start_s=t, start_probability=1 / choices)
+    t = start + random.Random(json.dumps(key)).randrange(choices)  # noqa: S311 — reproducible survey draw
+    return {"start_s": t, "start_probability": 1 / choices}

@@ -9,7 +9,19 @@ from .storage import now, read, save
 SOURCES = {"youtube": youtube, "internet_archive": internet_archive}
 
 
-def plan(venue, platform="youtube"):
+def plan(venue: dict, platform: str = "youtube") -> list[dict]:
+    """Preview the ordered requests for a branch without contacting the platform.
+
+    Args:
+        venue: Rendered branch record with platform query terms.
+        platform: Registered content source.
+
+    Returns:
+        Ordered platform request dictionaries.
+
+    Raises:
+        ValueError: The platform, search depth, or query text is invalid.
+    """
     if platform not in SOURCES:
         raise ValueError(f"Unknown platform {platform}")
     if (
@@ -23,7 +35,17 @@ def plan(venue, platform="youtube"):
     return SOURCES[platform].search_plan(venue)
 
 
-def search(venue, folder, platform="youtube"):
+def search(venue: dict, folder: str | Path, platform: str = "youtube") -> dict:
+    """Collect ranked candidates and resume previously saved requests.
+
+    Args:
+        venue: Rendered branch record with platform query terms.
+        folder: Directory for this study or search run.
+        platform: Registered content source.
+
+    Returns:
+        Deduplicated candidate pool with ranked hits and source metadata.
+    """
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / ".search.lock").open("a") as lock:
@@ -31,13 +53,24 @@ def search(venue, folder, platform="youtube"):
         return _collect(venue, folder, platform)
 
 
-def _collect(venue, folder, platform):
+def _collect(venue: dict, folder: Path, platform: str) -> dict:
+    """Collect candidates under the locked protocol.
+
+    Args:
+        venue: Rendered branch record with platform query terms.
+        folder: Directory for this study or search run.
+        platform: Registered content source.
+
+    Returns:
+        Candidate pool for the requested platform.
+
+    Raises:
+        ValueError: The run directory or its receipts disagree with the protocol.
+    """
     requests = plan(venue, platform)
     config = folder / "venue.json"
     if config.exists() and read(config) != venue:
-        raise ValueError(
-            "Changed venue or search protocol requires a new run folder"
-        )
+        raise ValueError("Changed venue or search protocol requires a new run folder")
     source = folder / "platform.json"
     if source.exists() and read(source) != platform:
         raise ValueError("Use a separate folder for each platform")
@@ -55,23 +88,21 @@ def _collect(venue, folder, platform):
             except ValueError as exc:
                 save(
                     folder / "last-search-error.json",
-                    dict(
-                        query=index,
-                        params=params,
-                        observed_utc=now(),
-                        error=str(exc),
-                    ),
+                    {
+                        "query": index,
+                        "params": params,
+                        "observed_utc": now(),
+                        "error": str(exc),
+                    },
                 )
                 raise
             save(
                 receipt,
-                dict(
-                    params=params,
-                    retrieved_utc=now(),
-                    hits=[
-                        dict(rank=i, **hit) for i, hit in enumerate(hits, 1)
-                    ],
-                ),
+                {
+                    "params": params,
+                    "retrieved_utc": now(),
+                    "hits": [dict(rank=i, **hit) for i, hit in enumerate(hits, 1)],
+                },
             )
         saved = read(receipt)
         if saved["params"] != params:
@@ -79,27 +110,27 @@ def _collect(venue, folder, platform):
         for hit in saved["hits"]:
             vid = hit["video_id"]
             video = videos.setdefault(
-                vid, dict(video_id=vid, hits=[], metadata=hit.get("metadata"))
+                vid, {"video_id": vid, "hits": [], "metadata": hit.get("metadata")}
             )
-            video["hits"].append(dict(query=index, rank=hit["rank"]))
+            video["hits"].append({"query": index, "rank": hit["rank"]})
     ids = sorted(videos)
     enrich = getattr(adapter, "metadata", None)
     if enrich:
         for start in range(0, len(ids), 50):
             end = start + 50
             batch = ids[start:end]
-            path = folder / f"metadata-{start//50+1}.json"
+            path = folder / f"metadata-{start // 50 + 1}.json"
             if not path.exists():
-                save(path, dict(retrieved_utc=now(), records=enrich(batch)))
+                save(path, {"retrieved_utc": now(), "records": enrich(batch)})
             records = read(path)["records"]
             for vid in batch:
                 videos[vid]["metadata"] = records.get(vid)
-    result = dict(
-        platform=platform,
-        venue_id=venue["venue_id"],
-        source=f"{platform}_search",
-        completed_queries=len(requests),
-        videos=[videos[vid] for vid in ids],
-    )
+    result = {
+        "platform": platform,
+        "venue_id": venue["venue_id"],
+        "source": f"{platform}_search",
+        "completed_queries": len(requests),
+        "videos": [videos[vid] for vid in ids],
+    }
     save(folder / "candidates.json", result)
     return result

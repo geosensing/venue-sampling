@@ -1,15 +1,31 @@
+"""Read and persist reproducible JSON records."""
+
 import json
-import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Any
 
 
-def read(path):
+def read(path: str | Path) -> Any:
+    """Load a UTF-8 JSON document.
+
+    Args:
+        path: Local JSON file path.
+
+    Returns:
+        Decoded document.
+    """
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def save(path, data):
+def save(path: str | Path, data: object) -> None:
+    """Atomically write UTF-8 JSON to a local file.
+
+    Args:
+        path: Local JSON file path.
+        data: JSON-serializable content.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(
@@ -17,8 +33,13 @@ def save(path, data):
     ) as temp:
         json.dump(data, temp, indent=2, ensure_ascii=False, allow_nan=False)
         temp.write("\n")
-    os.replace(temp.name, path)
+    Path(temp.name).replace(path)
 
 
-def now():
-    return datetime.now(timezone.utc).isoformat()
+def now() -> str:
+    """Return the current UTC time as an ISO 8601 string.
+
+    Returns:
+        UTC timestamp.
+    """
+    return datetime.now(UTC).isoformat()

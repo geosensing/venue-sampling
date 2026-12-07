@@ -1,14 +1,12 @@
-.PHONY: proposal
-proposal:
-	cd ms && latexmk -xelatex -Werror -interaction=nonstopmode -halt-on-error proposal.tex
-
-.PHONY: test ci-docker
+.PHONY: test docs example ci-docker
 test:
-	python -m unittest discover -s tests -v
+	uv run --frozen pytest
+
+docs:
+	uv run --frozen --group docs sphinx-build -W -b html docs docs/_build/html
+
+example:
+	uv run --frozen venue-sampling coverage examples/delhi-branches/study/roster.json --platform youtube --table
 
 ci-docker:
-	COPYFILE_DISABLE=1 tar -cf - pyproject.toml README.rst src tests examples | docker run --rm -i -w /tmp/project python:3.11-slim sh -c 'tar -xf - && pip install -q . black==25.1.0 isort==6.0.1 flake8==7.3.0 && black --check src tests && isort --check-only src tests && flake8 src tests && python -m unittest discover -s tests -v'
-
-.PHONY: example
-example:
-	venue-sampling draw examples/paharganj/archive.json examples/paharganj/review.json --seed 2025 --count 1
+	git ls-files -co --exclude-standard -z | COPYFILE_DISABLE=1 tar -cf - --null -T - | docker run --rm -i -w /work python:3.13-slim sh -ec 'tar -xf -; apt-get update -qq && apt-get install -qy --no-install-recommends git >/dev/null; pip install -q uv; uv sync --frozen --all-groups; uv run ruff check .; uv run ruff format --check .; uv run pyright; uv run pytest; uv run sphinx-build -W -b html docs /tmp/html; uv build'

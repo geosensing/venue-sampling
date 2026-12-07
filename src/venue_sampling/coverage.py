@@ -9,8 +9,23 @@ from .review import decisions
 from .storage import read
 
 
-def venue_result(folder, venue, platform, review=None):
-    """Read complete or partial search receipts offline."""
+def venue_result(
+    folder: str | Path, venue: dict, platform: str, review: dict | None = None
+) -> dict:
+    """Read complete or partial search receipts offline.
+
+    Args:
+        folder: Directory for this study or search run.
+        venue: Rendered branch record with platform query terms.
+        platform: Registered content source.
+        review: Candidate decisions and the evidence for each.
+
+    Returns:
+        Search progress and verification outcome for this branch.
+
+    Raises:
+        ValueError: Receipts or review decisions belong to a different run.
+    """
     folder = Path(folder)
     queries = plan(venue, platform)
     if folder.exists() and any(folder.iterdir()):
@@ -30,12 +45,12 @@ def venue_result(folder, venue, platform, review=None):
                 raise ValueError("Receipt differs from planned query")
             candidates.update(hit["video_id"] for hit in receipt["hits"])
             completed += 1
-    pool = dict(
-        platform=platform,
-        venue_id=venue["venue_id"],
-        source=f"{platform}_search",
-        videos=[dict(video_id=vid) for vid in candidates],
-    )
+    pool = {
+        "platform": platform,
+        "venue_id": venue["venue_id"],
+        "source": f"{platform}_search",
+        "videos": [{"video_id": vid} for vid in candidates],
+    }
     rows = decisions(pool, review) if review is not None else {}
     outcomes = [r["decision"] for r in rows.values()]
     finished = completed == len(queries) and len(rows) == len(candidates)
@@ -47,19 +62,30 @@ def venue_result(folder, venue, platform, review=None):
         status = "ambiguous"
     else:
         status = "no_verified_match"
-    return dict(
-        venue_id=venue["venue_id"],
-        status=status,
-        queries_planned=len(queries),
-        queries_completed=completed,
-        candidates=len(candidates),
-        reviewed=len(rows),
-        verified=sum(v == "verified" for v in outcomes),
-    )
+    return {
+        "venue_id": venue["venue_id"],
+        "status": status,
+        "queries_planned": len(queries),
+        "queries_completed": completed,
+        "candidates": len(candidates),
+        "reviewed": len(rows),
+        "verified": sum(v == "verified" for v in outcomes),
+    }
 
 
-def coverage(roster, platform):
-    """Estimate verified coverage for one platform and roster."""
+def coverage(roster: str | Path, platform: str) -> dict:
+    """Estimate verified coverage for one platform and roster.
+
+    Args:
+        roster: Path to the study roster and its run references.
+        platform: Registered content source.
+
+    Returns:
+        Venue outcomes, design weights, verified share, and completion bounds.
+
+    Raises:
+        ValueError: The roster, draw, or protocol fields are inconsistent.
+    """
     roster = Path(roster)
     spec = read(roster)
     rows = []
@@ -67,11 +93,7 @@ def coverage(roster, platform):
     designs = {"listed_set", "probability_sample"}
     if spec["design"] not in designs or not spec["venues"]:
         raise ValueError("Specify a nonempty eligible roster and its design")
-    draw = (
-        read(roster.parent / spec["venue_draw"])
-        if "venue_draw" in spec
-        else None
-    )
+    draw = read(roster.parent / spec["venue_draw"]) if "venue_draw" in spec else None
     if draw and (
         spec["frame"] != draw["frame"]["frame_id"]
         or spec["design"] != "probability_sample"
@@ -88,20 +110,14 @@ def coverage(roster, platform):
             or venue["depth"] != spec["depth"]
         ):
             raise ValueError("Mixed publication periods or query depths")
-        arms = [
-            [q["arm"], q["language"], q["script"]] for q in venue["queries"]
-        ]
+        arms = [[q["arm"], q["language"], q["script"]] for q in venue["queries"]]
         if arms != protocol["query_slots"] or (
             platform == "youtube" and venue["region"] != protocol["region"]
         ):
             raise ValueError("Search slots or region differ from protocol")
         run = entry["runs"][platform]
-        review = (
-            read(roster.parent / run["review"]) if run.get("review") else None
-        )
-        result = venue_result(
-            roster.parent / run["folder"], venue, platform, review
-        )
+        review = read(roster.parent / run["review"]) if run.get("review") else None
+        result = venue_result(roster.parent / run["folder"], venue, platform, review)
         pi = (
             entry.get("inclusion_probability", 1)
             if spec["design"] == "listed_set"
@@ -127,32 +143,30 @@ def coverage(roster, platform):
                 for e in spec["venues"]
             )
         ):
-            raise ValueError(
-                "Roster omits or changes a sampled venue or its weight"
-            )
+            raise ValueError("Roster omits or changes a sampled venue or its weight")
     weights = Counter()
     for row in rows:
         weights[row["status"]] += row["weight"]
     total = sum(weights.values())
     low = weights["verified"] / total
     upper = low + weights["incomplete"] / total
-    return dict(
-        frame=spec["frame"],
-        frame_size=draw["frame_size"] if draw else None,
-        sample_size=len(rows),
-        verification_rule=spec["verification_rule"],
-        retrieval_schedule=spec["retrieval_schedule"],
-        depth=spec["depth"],
-        design=spec["design"],
-        platform=platform,
-        publication_year=spec["publication_year"],
-        protocol=protocol,
-        venues=rows,
-        counts=dict(Counter(r["status"] for r in rows)),
-        verified_share=low if not weights["incomplete"] else None,
-        completion_bounds=[low, upper],
-        upper_if_ambiguous_verify=(
+    return {
+        "frame": spec["frame"],
+        "frame_size": draw["frame_size"] if draw else None,
+        "sample_size": len(rows),
+        "verification_rule": spec["verification_rule"],
+        "retrieval_schedule": spec["retrieval_schedule"],
+        "depth": spec["depth"],
+        "design": spec["design"],
+        "platform": platform,
+        "publication_year": spec["publication_year"],
+        "protocol": protocol,
+        "venues": rows,
+        "counts": dict(Counter(r["status"] for r in rows)),
+        "verified_share": low if not weights["incomplete"] else None,
+        "completion_bounds": [low, upper],
+        "upper_if_ambiguous_verify": (
             weights["verified"] + weights["incomplete"] + weights["ambiguous"]
         )
         / total,
-    )
+    }

@@ -1,11 +1,4 @@
-/ms/*.aux
-/ms/*.bbl
-/ms/*.blg
-/ms/*.fdb_latexmk
-/ms/*.fls
-/ms/*.log
-/ms/*.out
-/ms/*.xdv
+/ms/
 __pycache__/
 *.egg-info/
 .venv/
@@ -15,3 +8,8 @@ dist/
 .search.lock
 /data/transcripts/
 /data/frames/
+
+.coverage
+.pytest_cache/
+.ruff_cache/
+docs/_build/

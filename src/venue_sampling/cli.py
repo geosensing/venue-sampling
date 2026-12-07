@@ -8,9 +8,8 @@ import webvtt
 
 from .archive import lookup
 from .coverage import coverage
-from .discovery import SOURCES
+from .discovery import SOURCES, search
 from .discovery import plan as search_plan
-from .discovery import search
 from .frame import prepare, sample_venues
 from .outputs import targets
 from .sample import draw
@@ -18,7 +17,8 @@ from .storage import read, save
 from .transcript import transcript
 
 
-def main():
+def main() -> None:
+    """Run the selected venue-sampling command."""
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     venues = sub.add_parser(
@@ -44,9 +44,7 @@ def main():
     live.add_argument("folder")
     for cmd in (plan, live):
         cmd.add_argument("--platform", choices=SOURCES, default="youtube")
-    archive = sub.add_parser(
-        "archive", help="match terms in a frozen metadata export"
-    )
+    archive = sub.add_parser("archive", help="match terms in a frozen metadata export")
     archive.add_argument("venue")
     archive.add_argument("corpus", help="mw_youtube video_metadata.jsonl")
     archive.add_argument("output")
@@ -62,9 +60,7 @@ def main():
     cues.add_argument("track", type=Path)
     cues.add_argument("--video-id", required=True)
     cues.add_argument("--language", required=True)
-    cues.add_argument(
-        "--source", required=True, help="caption track provenance"
-    )
+    cues.add_argument("--source", required=True, help="caption track provenance")
     cues.add_argument("--term", required=True, action="append")
     track = sub.add_parser(
         "transcript",
@@ -78,9 +74,7 @@ def main():
         help="track language, repeat in preference order",
     )
     track.add_argument("--term", action="append", default=[])
-    outputs = sub.add_parser(
-        "targets", help="plan outputs for a saved video draw"
-    )
+    outputs = sub.add_parser("targets", help="plan outputs for a saved video draw")
     outputs.add_argument("draw")
     outputs.add_argument(
         "products",
@@ -108,9 +102,7 @@ def main():
             if args.table:
                 print("Venue | Queries | Candidates | Reviewed | Outcome")
                 for row in result["venues"]:
-                    progress = (
-                        "{queries_completed}/{queries_planned}".format_map(row)
-                    )
+                    progress = "{queries_completed}/{queries_planned}".format_map(row)
                     print(
                         row["venue_id"],
                         progress,
@@ -137,22 +129,18 @@ def main():
             result = lookup(read(args.venue), args.corpus, args.term)
             save(args.output, result)
         elif args.action == "draw":
-            result = draw(
-                read(args.pool), read(args.review), args.seed, args.count
-            )
+            result = draw(read(args.pool), read(args.review), args.seed, args.count)
         else:
-            result = dict(
-                video_id=args.video_id,
-                language=args.language,
-                source=args.source,
-                cues=[
-                    dict(start=c.start, end=c.end, text=c.text)
+            result = {
+                "video_id": args.video_id,
+                "language": args.language,
+                "source": args.source,
+                "cues": [
+                    {"start": c.start, "end": c.end, "text": c.text}
                     for c in webvtt.read(str(args.track))
-                    if any(
-                        t.casefold() in c.text.casefold() for t in args.term
-                    )
+                    if any(t.casefold() in c.text.casefold() for t in args.term)
                 ],
-            )
+            }
     except (KeyError, ValueError, OSError) as exc:
         parser.exit(1, f"{exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))

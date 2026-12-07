@@ -1,15 +1,30 @@
 """Plan outputs for videos in a frozen draw."""
 
+from collections.abc import Sequence
+
 from .sample import draw_start
 
 
-def targets(sample, products, seconds=5):
+def targets(sample: dict, products: Sequence[str], seconds: int = 5) -> dict:
+    """Plan evidence products without changing a saved video draw.
+
+    Args:
+        sample: Saved draw containing selected units.
+        products: Requested evidence types.
+        seconds: Requested clip duration in whole seconds.
+
+    Returns:
+        Product scopes and eligible playback instants or unavailability reasons.
+
+    Raises:
+        ValueError: The product name or requested clip length is invalid.
+    """
     if seconds < 1:
         raise ValueError("Clip length must be positive")
     result = []
     for video in sample["selected"]:
         for product in sorted(set(products)):
-            target = dict(video_id=video["video_id"], product=product)
+            target = {"video_id": video["video_id"], "product": product}
             if product in {"transcript", "comments"}:
                 target["scope"] = "whole_video"
             elif product in {"frame", "audio"}:
@@ -31,9 +46,9 @@ def targets(sample, products, seconds=5):
             else:
                 raise ValueError(f"Unknown output {product}")
             result.append(target)
-    return dict(
-        platform=sample["platform"],
-        venue_id=sample["venue_id"],
-        seed=sample["seed"],
-        targets=result,
-    )
+    return {
+        "platform": sample["platform"],
+        "venue_id": sample["venue_id"],
+        "seed": sample["seed"],
+        "targets": result,
+    }
