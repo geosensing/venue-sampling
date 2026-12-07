@@ -1,5 +1,6 @@
-"""Draw one whole-second playback instant per sampled, reviewed video."""
+"""Select videos and carry their optional time evidence into a frozen draw."""
 
+import json
 import random
 
 
@@ -26,27 +27,29 @@ def draw(pool, review, seed, count):
         ):
             raise ValueError(f"Incomplete review for {vid}")
         if row["decision"] == "verified":
-            start, end = row["start_s"], row["end_s"]
-            metadata = videos[vid]["metadata"]
-            if not (
-                type(start) is int
-                and type(end) is int
-                and metadata
-                and 0 <= start < end <= metadata["duration_s"]
-            ):
-                raise ValueError(f"Invalid visit interval for {vid}")
+            window = row.get("window")
+            if window is not None:
+                start, end = window["start_s"], window["end_s"]
+                metadata = videos[vid]["metadata"]
+                if not (
+                    type(start) is int
+                    and type(end) is int
+                    and metadata
+                    and 0 <= start < end <= metadata["duration_s"]
+                    and window["kind"] in {"instant", "interval"}
+                    and (window["kind"] != "instant" or end == start + 1)
+                ):
+                    raise ValueError(f"Invalid visit window for {vid}")
             verified.append(vid)
     rng = random.Random(seed)
     selected = []
     n = min(count, len(verified))
     for vid in rng.sample(verified, n):
-        start, end = rows[vid]["start_s"], rows[vid]["end_s"]
         selected.append(
             dict(
                 video_id=vid,
-                playback_s=rng.randrange(start, end),
+                window=rows[vid].get("window"),
                 video_probability=n / len(verified),
-                second_probability_given_video=1 / (end - start),
             )
         )
     return dict(
@@ -58,3 +61,24 @@ def draw(pool, review, seed, count):
         verified_videos=len(verified),
         selected=selected,
     )
+
+
+def draw_start(sample, video, width):
+    """Draw uniformly over integer starts whose full width fits the window."""
+    start, end = video["window"]["start_s"], video["window"]["end_s"]
+    choices = end - start - width + 1
+    if width < 1:
+        raise ValueError("Window width must be positive")
+    if choices < 1:
+        return None
+    key = [
+        sample["seed"],
+        sample["platform"],
+        sample["venue_id"],
+        video["video_id"],
+        start,
+        end,
+        width,
+    ]
+    t = start + random.Random(json.dumps(key)).randrange(choices)
+    return dict(start_s=t, start_probability=1 / choices)

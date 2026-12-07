@@ -7,7 +7,7 @@ test:
 	python -m unittest discover -s tests -v
 
 ci-docker:
-	tar -cf - pyproject.toml src tests examples | docker run --rm -i -w /tmp/project python:3.11-slim sh -c 'tar -xf - && pip install -q . black isort flake8 && black --check src tests && isort --check-only src tests && flake8 src tests && python -m unittest discover -s tests -v'
+	COPYFILE_DISABLE=1 tar -cf - pyproject.toml src tests examples | docker run --rm -i -w /tmp/project python:3.11-slim sh -c 'tar -xf - && pip install -q . black==25.1.0 isort==6.0.1 flake8==7.3.0 && black --check src tests && isort --check-only src tests && flake8 src tests && python -m unittest discover -s tests -v'
 
 .PHONY: example
 example:

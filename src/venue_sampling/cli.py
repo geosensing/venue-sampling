@@ -7,6 +7,7 @@ from pathlib import Path
 import webvtt
 
 from .archive import lookup
+from .outputs import targets
 from .player import player_cues
 from .sample import draw
 from .storage import read, save
@@ -59,6 +60,16 @@ def main():
         help="omit to return every displayed cue",
     )
     player.add_argument("--port", type=int, default=9222)
+    outputs = sub.add_parser(
+        "targets", help="plan outputs for a saved video draw"
+    )
+    outputs.add_argument("draw")
+    outputs.add_argument(
+        "products",
+        nargs="+",
+        choices=["transcript", "comments", "frame", "audio"],
+    )
+    outputs.add_argument("--clip-seconds", type=int, default=5)
     args = parser.parse_args()
     try:
         if args.action == "plan":
@@ -73,6 +84,8 @@ def main():
                     1,
                     "Install venue-sampling[player] to read player cues\n",
                 )
+        elif args.action == "targets":
+            result = targets(read(args.draw), args.products, args.clip_seconds)
         elif args.action == "archive":
             result = lookup(read(args.venue), args.corpus, args.term)
             save(args.output, result)

@@ -1,0 +1,30 @@
+{
+  "platform": "youtube",
+  "venue_id": "delhi-paharganj-2243",
+  "seed": 2025,
+  "targets": [
+    {
+      "video_id": "cRmxO_oOvZ8",
+      "product": "audio",
+      "scope": "verified_visit",
+      "unavailable_reason": "only_an_instant_verified"
+    },
+    {
+      "video_id": "cRmxO_oOvZ8",
+      "product": "comments",
+      "scope": "whole_video"
+    },
+    {
+      "video_id": "cRmxO_oOvZ8",
+      "product": "frame",
+      "scope": "verified_visit",
+      "start_s": 130,
+      "start_probability": 1.0
+    },
+    {
+      "video_id": "cRmxO_oOvZ8",
+      "product": "transcript",
+      "scope": "whole_video"
+    }
+  ]
+}

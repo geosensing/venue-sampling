@@ -14,3 +14,4 @@ dist/
 
 .search.lock
 /data/transcripts/
+/data/frames/

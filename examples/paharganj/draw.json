@@ -8,9 +8,12 @@
   "selected": [
     {
       "video_id": "cRmxO_oOvZ8",
-      "playback_s": 130,
-      "video_probability": 0.5,
-      "second_probability_given_video": 1.0
+      "window": {
+        "kind": "instant",
+        "start_s": 130,
+        "end_s": 131
+      },
+      "video_probability": 0.5
     }
   ]
 }

@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from venue_sampling.chapters import description_chapters
+from venue_sampling.outputs import targets
 from venue_sampling.sample import draw
 from venue_sampling.storage import read
 from venue_sampling.youtube import search
@@ -27,7 +28,7 @@ class VenueTest(unittest.TestCase):
     def test_interval_bounds_and_ambiguous(self):
         pool = read(EXAMPLE / "archive.json")
         review = read(EXAMPLE / "review.json")
-        review["videos"][0]["end_s"] = 100000
+        review["videos"][0]["window"]["end_s"] = 100000
         with self.assertRaises(ValueError):
             draw(pool, review, 0, 1)
         for row in review["videos"]:
@@ -63,6 +64,30 @@ class VenueTest(unittest.TestCase):
             self.assertEqual(len(calls), 6)
             with self.assertRaises(ValueError):
                 search(dict(venue, depth=5), d, fetch)
+
+    def test_output_choices_leave_selection_and_frame_fixed(self):
+        pool, review = read(EXAMPLE / "archive.json"), read(
+            EXAMPLE / "review.json"
+        )
+        review["videos"][0]["window"] = dict(
+            kind="interval", start_s=100, end_s=150
+        )
+        sample = draw(pool, review, 2025, 1)
+        frame = targets(sample, ["frame"])["targets"][0]
+        combined = targets(
+            sample, ["transcript", "frame", "audio", "comments"]
+        )["targets"]
+        self.assertIn(frame, combined)
+        audio_second = targets(sample, ["audio"], 1)["targets"][0]
+        self.assertEqual(audio_second["start_s"], frame["start_s"])
+        self.assertEqual(combined[0]["end_s"] - combined[0]["start_s"], 5)
+        self.assertLessEqual(combined[0]["end_s"], 150)
+        del review["videos"][0]["window"]
+        untimed = draw(pool, review, 2025, 1)
+        jobs = targets(untimed, ["comments", "frame"])["targets"]
+        self.assertEqual(jobs[0]["scope"], "whole_video")
+        self.assertEqual(jobs[1]["unavailable_reason"], "no_verified_time")
+        self.assertEqual(untimed["selected"][0]["video_id"], frame["video_id"])
 
     def test_creator_chapters(self):
         text = "0:00 Intro\n0:25 Sita Ram\n2:13 Next stop"
