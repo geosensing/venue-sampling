@@ -8,8 +8,7 @@ import webvtt
 
 from .archive import lookup
 from .coverage import coverage
-from .discovery import SOURCES, search
-from .discovery import plan as search_plan
+from .discovery import SOURCES, plan, search
 from .frame import prepare, sample_venues
 from .outputs import targets
 from .sample import draw
@@ -35,14 +34,14 @@ def main() -> None:
     prep.add_argument("draw")
     prep.add_argument("protocol")
     prep.add_argument("folder")
-    plan = sub.add_parser(
+    preview = sub.add_parser(
         "plan", help="preview the exact requests without contacting a platform"
     )
-    plan.add_argument("venue")
+    preview.add_argument("venue")
     live = sub.add_parser("search", help="run or resume a platform search")
     live.add_argument("venue")
     live.add_argument("folder")
-    for cmd in (plan, live):
+    for cmd in (preview, live):
         cmd.add_argument("--platform", choices=SOURCES, default="youtube")
     archive = sub.add_parser("archive", help="match terms in a frozen metadata export")
     archive.add_argument("venue")
@@ -118,7 +117,7 @@ def main() -> None:
                 print(f"Completion bounds: {lo:.1%} to {hi:.1%}.")
                 return
         elif args.action == "plan":
-            result = search_plan(read(args.venue), args.platform)
+            result = plan(read(args.venue), args.platform)
         elif args.action == "search":
             result = search(read(args.venue), args.folder, args.platform)
         elif args.action == "transcript":

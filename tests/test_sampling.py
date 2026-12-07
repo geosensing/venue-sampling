@@ -106,7 +106,7 @@ class VenueTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             track = Path(folder) / "example.vtt"
             track.write_text("WEBVTT\n\n00:02:10.500 --> 00:02:13.000\nपहाड़गंज\n")
-            output = subprocess.check_output(  # noqa: S603 — test the installed entry point
+            output = subprocess.check_output(  # noqa: S603
                 [
                     str(Path(sysconfig.get_path("scripts")) / "venue-sampling"),
                     "cues",

@@ -51,7 +51,8 @@ def sample_venues(frame_path: str | Path, count: int, seed: int) -> VenueDraw:
         raise ValueError(f"Draw size must be between 1 and {size}")
     if type(seed) is not int:
         raise ValueError("Use an integer seed")
-    ids = random.Random(seed).sample(sorted(rows), count)  # noqa: S311 — reproducible survey draw
+    rng = random.Random(seed)  # noqa: S311 — reproducible survey draw
+    ids = rng.sample(sorted(rows), count)
     return {
         "frame": {
             "frame_id": frame["frame_id"],

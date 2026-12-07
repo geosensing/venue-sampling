@@ -95,5 +95,6 @@ def draw_start(sample: dict, video: dict, width: int) -> dict | None:
         end,
         width,
     ]
-    t = start + random.Random(json.dumps(key)).randrange(choices)  # noqa: S311 — reproducible survey draw
+    rng = random.Random(json.dumps(key))  # noqa: S311 — reproducible survey draw
+    t = start + rng.randrange(choices)
     return {"start_s": t, "start_probability": 1 / choices}
