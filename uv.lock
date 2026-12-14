@@ -1312,7 +1312,7 @@ requires-dist = [
     { name = "internetarchive", specifier = ">=5.10,<6" },
     { name = "isodate", specifier = ">=0.7,<1" },
     { name = "requests", specifier = ">=2.32,<3" },
-    { name = "webvtt-py", specifier = ">=0.5,<0.9" },
+    { name = "webvtt-py", specifier = ">=0.5,<0.10" },
     { name = "youtube-transcript-api", specifier = ">=1.2,<2" },
 ]
 
@@ -1354,11 +1354,11 @@ wheels = [
 
 [[package]]
 name = "webvtt-py"
-version = "0.8.0"
+version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/22/83/0f8bbcf97562172eeba23e133626f9c54125c545833b368ead9aeb20366e/webvtt_py-0.8.0.tar.gz", hash = "sha256:86c4e14ff787975bc29345b896ea156c26c24fa8a3e558a80eb8e575bb81d9bb", size = 156492, upload-time = "2026-11-08T20:21:29.74Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/ee/c8dc116ea5b4814d40691fb68f003429ae12a687e27e5bba5504316905c5/webvtt_py-0.9.0.tar.gz", hash = "sha256:41dc52bb48a3a3cd0a01b2b57a1c6a87d085e6362e4bd0d45bc40fb24272463e", size = 178417, upload-time = "2026-12-06T11:11:17.798Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e0/3d/d0e2e3f6b0026ccc528fa4f2aa075ebe733a0242106cb518c7077aadc6ae/webvtt_py-0.8.0-py3-none-any.whl", hash = "sha256:1780a77dd04cbcf69b323e58fd3148a2409c224376d3bafda01ef9cdfdd78524", size = 61443, upload-time = "2026-11-08T20:21:28.302Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/04/8c670682d511e12fde4f2bf3a519a1826a848f67b7a4013a0623ff1ee8d1/webvtt_py-0.9.0-py3-none-any.whl", hash = "sha256:f2bb6d8858fa51ccaa605603610ffa5fe1596aae41dc73fc9a5b321fba85dc21", size = 71419, upload-time = "2026-12-06T11:11:16.7Z" },
 ]
 
 [[package]]
