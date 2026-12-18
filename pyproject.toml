@@ -10,7 +10,7 @@ authors = [{ name = "Gaurav Sood" }]
 license = "MIT"
 license-files = ["LICENSE"]
 keywords = ["sampling", "venues", "YouTube", "research"]
-classifiers = ["Intended Audience :: Science/Research", "Programming Language :: Python :: 3"]
+classifiers = ["Intended Audience :: Science/Research", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering :: Information Analysis"]
 description = "Search for and sample documented video visits to listed venues"
 requires-python = ">=3.13"
 dependencies = ["youtube-transcript-api>=1.2,<2", "google-api-python-client>=2.190,<3", "internetarchive>=5.10,<6", "requests>=2.32,<3", "webvtt-py>=0.5,<0.10", "isodate>=0.7,<1"]
@@ -20,6 +20,7 @@ dependencies = ["youtube-transcript-api>=1.2,<2", "google-api-python-client>=2.1
 Homepage = "https://github.com/geosensing/venue-sampling"
 Documentation = "https://geosensing.github.io/venue-sampling/"
 Repository = "https://github.com/geosensing/venue-sampling"
+Issues = "https://github.com/geosensing/venue-sampling/issues"
 
 [project.scripts]
 venue-sampling = "venue_sampling.cli:main"
