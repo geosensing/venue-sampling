@@ -3,6 +3,7 @@
 import json
 
 from internetarchive import search_items
+from requests import Response
 from requests.exceptions import RequestException
 
 
@@ -46,8 +47,31 @@ def query_hits(params: dict) -> list[dict]:
     Raises:
         ValueError: The platform did not return a valid search page.
     """
+
+    # The SDK iterates a missing response.docs as an empty page.
+    def check_page(response: Response, **_kwargs: object) -> None:
+        if response.is_redirect:
+            return
+        response.raise_for_status()
+        payload = response.json()
+        page = payload.get("response") if isinstance(payload, dict) else None
+        if not isinstance(page, dict):
+            raise ValueError("Internet Archive returned an invalid search page")
+        count, docs = page.get("numFound"), page.get("docs")
+        if (
+            type(count) is not int
+            or count < 0
+            or not isinstance(docs, list)
+            or len(docs) != min(count, params["params"]["rows"])
+        ):
+            raise ValueError("Internet Archive returned an incomplete search page")
+
     try:
-        results = search_items(**params, max_retries=0, request_kwargs={"timeout": 30})
+        results = search_items(
+            **params,
+            max_retries=0,
+            request_kwargs={"timeout": 30, "hooks": {"response": check_page}},
+        )
         items = list(results)
         if any("error" in item or "identifier" not in item for item in items):
             raise ValueError("Internet Archive returned an invalid search page")

@@ -76,6 +76,11 @@ class CoverageTest(unittest.TestCase):
             assert report["completion_bounds"][0] == pytest.approx(4 / 7)
             assert report["completion_bounds"][1] == pytest.approx(5 / 7)
             assert report["upper_if_ambiguous_verify"] == 1
+            for entry in roster["venues"]:
+                entry["inclusion_probability"] = 1e-308
+            save(root / "roster.json", roster)
+            with pytest.raises(ValueError, match="Nonfinite total"):
+                coverage(root / "roster.json", "youtube")
             roster["venues"].append(roster["venues"][0])
             save(root / "roster.json", roster)
             with pytest.raises(ValueError, match="Duplicate venue"):
@@ -95,3 +100,38 @@ class CoverageTest(unittest.TestCase):
             pytest.raises(ValueError, match="invalid search page"),
         ):
             query_hits({})
+
+
+@pytest.mark.parametrize(
+    ("status", "body"),
+    [
+        (503, b'{"message":"unavailable"}'),
+        (200, b"{}"),
+        (200, b'{"response":{"numFound":2,"docs":[]}}'),
+    ],
+)
+def test_failed_page_leaves_search_incomplete(tmp_path, status, body):
+    from requests import Response
+
+    from venue_sampling import search
+
+    venue = read(EXAMPLE / "venue.json")
+    response = Response()
+    response.status_code = status
+    response._content = body
+    with (
+        patch("requests.adapters.HTTPAdapter.send", return_value=response),
+        pytest.raises(ValueError, match="Internet Archive"),
+    ):
+        search(venue, tmp_path, "internet_archive")
+    assert not (tmp_path / "query-1.json").exists()
+    assert venue_result(tmp_path, venue, "internet_archive")["status"] == "incomplete"
+
+    response.status_code = 200
+    response._content = b'{"response":{"numFound":0,"docs":[]}}'
+    with patch("requests.adapters.HTTPAdapter.send", return_value=response):
+        search(venue, tmp_path, "internet_archive")
+    assert (
+        venue_result(tmp_path, venue, "internet_archive")["status"]
+        == "no_verified_match"
+    )

@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .discovery import plan
-from .schema import SearchProtocol, VenueDraw, VenueFrame
+from .schema import SearchProtocol, VenueDraw, VenueFrame, VenueRow
 from .storage import save
 
 
@@ -71,6 +71,34 @@ def sample_venues(frame_path: str | Path, count: int, seed: int) -> VenueDraw:
     }
 
 
+def validate_draw(sample: VenueDraw) -> None:
+    """Check the saved selection against its simple random sampling design."""
+    selected = sample["selected"]
+    size = sample["frame_size"]
+    n = sample["sample_size"]
+    if (
+        sample["method"] != "simple_random_without_replacement"
+        or n != len(selected)
+        or not 0 < n <= size
+        or len({r["venue_id"] for r in selected}) != n
+        or sample["inclusion_probability"] != n / size
+    ):
+        raise ValueError("Inconsistent venue draw")
+
+
+def render_venue(row: VenueRow, protocol: SearchProtocol) -> dict:
+    """Render the search input for a selected branch."""
+    queries = [dict(q, text=q["text"].format_map(row)) for q in protocol["queries"]]
+    return dict(
+        row,
+        publication_year=protocol["publication_year"],
+        depth=protocol["depth"],
+        region=protocol["region"],
+        timezone=protocol["timezone"],
+        queries=queries,
+    )
+
+
 def prepare(sample: VenueDraw, protocol: SearchProtocol, folder: str | Path) -> dict:
     """Write the exact sampled venues, query inputs, and coverage roster.
 
@@ -85,17 +113,8 @@ def prepare(sample: VenueDraw, protocol: SearchProtocol, folder: str | Path) -> 
     Raises:
         ValueError: The draw, protocol, or requested study directory is invalid.
     """
+    validate_draw(sample)
     selected = sample["selected"]
-    size = sample["frame_size"]
-    n = sample["sample_size"]
-    if (
-        sample["method"] != "simple_random_without_replacement"
-        or n != len(selected)
-        or not 0 < n <= size
-        or len({r["venue_id"] for r in selected}) != n
-        or sample["inclusion_probability"] != n / size
-    ):
-        raise ValueError("Inconsistent venue draw")
     platforms = protocol["platforms"]
     if not platforms or len(set(platforms)) != len(platforms):
         raise ValueError("Specify distinct platforms")
@@ -128,17 +147,7 @@ def prepare(sample: VenueDraw, protocol: SearchProtocol, folder: str | Path) -> 
         save(stage / "venue-draw.json", sample)
         save(stage / "protocol.json", protocol)
         for i, row in enumerate(selected, 1):
-            queries = [
-                dict(q, text=q["text"].format_map(row)) for q in protocol["queries"]
-            ]
-            venue = dict(
-                row,
-                publication_year=protocol["publication_year"],
-                depth=protocol["depth"],
-                region=protocol["region"],
-                timezone=protocol["timezone"],
-                queries=queries,
-            )
+            venue = render_venue(row, protocol)
             venue_path = f"venues/{i:04}.json"
             runs = {}
             for p in platforms:
@@ -146,7 +155,11 @@ def prepare(sample: VenueDraw, protocol: SearchProtocol, folder: str | Path) -> 
                 runs[p] = {"folder": f"runs/{p}/{i:04}"}
             save(stage / venue_path, venue)
             roster["venues"].append(
-                {"venue": venue_path, "inclusion_probability": n / size, "runs": runs}
+                {
+                    "venue": venue_path,
+                    "inclusion_probability": sample["inclusion_probability"],
+                    "runs": runs,
+                }
             )
         save(stage / "roster.json", roster)
         stage.rename(folder)
