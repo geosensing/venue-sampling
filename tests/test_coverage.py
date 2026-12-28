@@ -87,11 +87,12 @@ class CoverageTest(unittest.TestCase):
                 coverage(root / "roster.json", "youtube")
 
     def test_sdk_results_and_api_error(self):
+        params = plan(read(EXAMPLE / "venue.json"), "internet_archive")[0]
         with patch(
             "venue_sampling.internet_archive.search_items",
             return_value=[{"identifier": "example", "title": "Example"}],
         ):
-            assert query_hits({})[0]["video_id"] == "example"
+            assert query_hits(params)[0]["video_id"] == "example"
         with (
             patch(
                 "venue_sampling.internet_archive.search_items",
@@ -99,7 +100,7 @@ class CoverageTest(unittest.TestCase):
             ),
             pytest.raises(ValueError, match="invalid search page"),
         ):
-            query_hits({})
+            query_hits(params)
 
 
 @pytest.mark.parametrize(

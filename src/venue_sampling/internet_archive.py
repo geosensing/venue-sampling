@@ -1,6 +1,7 @@
 """Search public moving-image items in the Internet Archive metadata index."""
 
 import json
+from functools import partial
 
 from internetarchive import search_items
 from requests import Response
@@ -35,6 +36,35 @@ def search_plan(venue: dict) -> list[dict]:
     return plan
 
 
+# The SDK iterates a missing response.docs as an empty page.
+def _check_page(response: Response, *, depth: int, **_kwargs: object) -> None:
+    """Reject failed or truncated first pages before saving a receipt.
+
+    Args:
+        response: HTTP response from the archive.
+        depth: Maximum number of requested results.
+        **_kwargs: Additional arguments passed by Requests.
+
+    Raises:
+        ValueError: The response does not contain a complete results page.
+    """
+    if response.is_redirect:
+        return
+    response.raise_for_status()
+    payload = response.json()
+    page = payload.get("response") if isinstance(payload, dict) else None
+    if not isinstance(page, dict):
+        raise ValueError("Internet Archive returned an invalid search page")
+    count, docs = page.get("numFound"), page.get("docs")
+    if (
+        type(count) is not int
+        or count < 0
+        or not isinstance(docs, list)
+        or len(docs) != min(count, depth)
+    ):
+        raise ValueError("Internet Archive returned an incomplete search page")
+
+
 def query_hits(params: dict) -> list[dict]:
     """Retrieve one ranked page and retain platform-local video identifiers.
 
@@ -47,30 +77,16 @@ def query_hits(params: dict) -> list[dict]:
     Raises:
         ValueError: The platform did not return a valid search page.
     """
-
-    # The SDK iterates a missing response.docs as an empty page.
-    def check_page(response: Response, **_kwargs: object) -> None:
-        if response.is_redirect:
-            return
-        response.raise_for_status()
-        payload = response.json()
-        page = payload.get("response") if isinstance(payload, dict) else None
-        if not isinstance(page, dict):
-            raise ValueError("Internet Archive returned an invalid search page")
-        count, docs = page.get("numFound"), page.get("docs")
-        if (
-            type(count) is not int
-            or count < 0
-            or not isinstance(docs, list)
-            or len(docs) != min(count, params["params"]["rows"])
-        ):
-            raise ValueError("Internet Archive returned an incomplete search page")
-
     try:
         results = search_items(
             **params,
             max_retries=0,
-            request_kwargs={"timeout": 30, "hooks": {"response": check_page}},
+            request_kwargs={
+                "timeout": 30,
+                "hooks": {
+                    "response": partial(_check_page, depth=params["params"]["rows"])
+                },
+            },
         )
         items = list(results)
         if any("error" in item or "identifier" not in item for item in items):
