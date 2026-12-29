@@ -5,6 +5,7 @@ from math import isfinite
 from pathlib import Path
 
 from .discovery import plan
+from .frame import render_venue, validate_draw
 from .review import decisions
 from .storage import read
 
@@ -93,18 +94,40 @@ def coverage(roster: str | Path, platform: str) -> dict:
     designs = {"listed_set", "probability_sample"}
     if spec["design"] not in designs or not spec["venues"]:
         raise ValueError("Specify a nonempty eligible roster and its design")
-    draw = read(roster.parent / spec["venue_draw"]) if "venue_draw" in spec else None
-    if draw and (
-        spec["frame"] != draw["frame"]["frame_id"]
-        or spec["design"] != "probability_sample"
-    ):
-        raise ValueError("Roster does not match its frozen venue draw")
+    draw = None
+    selected = {}
+    if "venue_draw" in spec:
+        draw = read(roster.parent / spec["venue_draw"])
+        if draw is None:
+            raise ValueError("Invalid frozen venue draw")
+        validate_draw(draw)
+        if (
+            spec["frame"] != draw["frame"]["frame_id"]
+            or spec["design"] != "probability_sample"
+        ):
+            raise ValueError("Roster does not match its frozen venue draw")
+        frozen = read(roster.parent / "protocol.json")
+        if platform not in frozen["platforms"] or any(
+            frozen[k] != spec[k]
+            for k in (
+                "publication_year",
+                "depth",
+                "verification_rule",
+                "retrieval_schedule",
+            )
+        ):
+            raise ValueError("Roster differs from frozen protocol")
+        selected = {
+            row["venue_id"]: render_venue(row, frozen) for row in draw["selected"]
+        }
     protocol = spec["protocols"][platform]
     for entry in spec["venues"]:
         venue = read(roster.parent / entry["venue"])
         if venue["venue_id"] in seen:
             raise ValueError("Duplicate venue in roster")
         seen.add(venue["venue_id"])
+        if draw is not None and selected.get(venue["venue_id"]) != venue:
+            raise ValueError("Roster omits or changes a sampled venue")
         if (
             venue["publication_year"] != spec["publication_year"]
             or venue["depth"] != spec["depth"]
@@ -133,21 +156,21 @@ def coverage(roster: str | Path, platform: str) -> dict:
         if not isfinite(weight):
             raise ValueError("Nonfinite venue weight")
         rows.append(dict(result, weight=weight))
-    if draw is not None:
-        selected = {r["venue_id"] for r in draw["selected"]}
-        if (
-            seen != selected
-            or len(seen) != draw["sample_size"]
-            or any(
-                e["inclusion_probability"] != draw["inclusion_probability"]
-                for e in spec["venues"]
-            )
-        ):
-            raise ValueError("Roster omits or changes a sampled venue or its weight")
+    if draw is not None and (
+        seen != selected.keys()
+        or len(seen) != draw["sample_size"]
+        or any(
+            e["inclusion_probability"] != draw["inclusion_probability"]
+            for e in spec["venues"]
+        )
+    ):
+        raise ValueError("Roster omits or changes a sampled venue or its weight")
     weights = Counter()
     for row in rows:
         weights[row["status"]] += row["weight"]
     total = sum(weights.values())
+    if not isfinite(total):
+        raise ValueError("Nonfinite total venue weight")
     low = weights["verified"] / total
     upper = low + weights["incomplete"] / total
     return {

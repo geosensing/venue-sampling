@@ -49,3 +49,23 @@ class FrameTest(unittest.TestCase):
             save(path, frame)
             with pytest.raises(ValueError, match="duplicate venue_id"):
                 sample_venues(path, 1, 3)
+
+
+def test_revalidate_frozen_draw(tmp_path):
+    folder = tmp_path / "study"
+    sample = sample_venues(EXAMPLE / "frame.json", 1, 2026)
+    roster = prepare(sample, read(EXAMPLE / "protocol.json"), folder)
+    path = folder / "roster.json"
+    venue_path = folder / roster["venues"][0]["venue"]
+    venue = read(venue_path)
+    save(venue_path, dict(venue, address="Another branch"))
+    with pytest.raises(ValueError, match="sampled venue"):
+        coverage(path, "youtube")
+    venue["queries"][0]["text"] = "unrelated search"
+    save(venue_path, venue)
+    with pytest.raises(ValueError, match="sampled venue"):
+        coverage(path, "youtube")
+    save(venue_path, read(EXAMPLE / "study/venues/0001.json"))
+    save(folder / "venue-draw.json", dict(sample, frame_size=12))
+    with pytest.raises(ValueError, match="Inconsistent venue draw"):
+        coverage(path, "youtube")
