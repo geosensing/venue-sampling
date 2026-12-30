@@ -3,7 +3,6 @@
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from typing import Any
 
 
@@ -28,12 +27,10 @@ def save(path: str | Path, data: object) -> None:
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(
-        mode="w", dir=path.parent, delete=False, encoding="utf-8"
-    ) as temp:
-        json.dump(data, temp, indent=2, ensure_ascii=False, allow_nan=False)
-        temp.write("\n")
-    Path(temp.name).replace(path)
+    text = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False)
+    temp = path.with_name(path.name + ".tmp")
+    temp.write_text(text + "\n", encoding="utf-8")
+    temp.replace(path)
 
 
 def now() -> str:
