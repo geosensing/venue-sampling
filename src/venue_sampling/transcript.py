@@ -1,11 +1,14 @@
 """Read caption tracks through the community YouTube transcript client."""
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from youtube_transcript_api import (
     YouTubeTranscriptApi,
     YouTubeTranscriptApiException,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def transcript(

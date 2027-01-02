@@ -2,12 +2,15 @@
 
 import hashlib
 import json
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import isodate
 
 from .chapters import description_chapters
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def lookup(venue: dict, corpus: str | Path, terms: Sequence[str]) -> dict:
