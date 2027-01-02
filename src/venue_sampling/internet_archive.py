@@ -2,10 +2,13 @@
 
 import json
 from functools import partial
+from typing import TYPE_CHECKING
 
 from internetarchive import search_items
-from requests import Response
 from requests.exceptions import RequestException
+
+if TYPE_CHECKING:
+    from requests import Response
 
 
 def search_plan(venue: dict) -> list[dict]:

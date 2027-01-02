@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/badge/PyPI-unreleased-lightgrey)](https://github.com/geosensing/venue-sampling/releases)
 [![CI](https://github.com/geosensing/venue-sampling/actions/workflows/ci.yml/badge.svg)](https://github.com/geosensing/venue-sampling/actions/workflows/ci.yml)
 [![Docs](https://github.com/geosensing/venue-sampling/actions/workflows/docs.yml/badge.svg)](https://geosensing.github.io/venue-sampling/)
-[![Python](https://img.shields.io/badge/Python-3.13%2B-blue)](https://github.com/geosensing/venue-sampling/blob/main/pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.14%2B-blue)](https://github.com/geosensing/venue-sampling/blob/main/pyproject.toml)
 
 <!-- SPHINX-START -->
 

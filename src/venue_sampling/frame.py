@@ -6,10 +6,13 @@ import random
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 
 from .discovery import plan
-from .schema import SearchProtocol, VenueDraw, VenueFrame, VenueRow
 from .storage import save
+
+if TYPE_CHECKING:
+    from .schema import SearchProtocol, VenueDraw, VenueFrame, VenueRow
 
 
 def sample_venues(frame_path: str | Path, count: int, seed: int) -> VenueDraw:

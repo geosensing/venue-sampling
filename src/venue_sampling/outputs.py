@@ -1,8 +1,11 @@
 """Plan outputs for videos in a frozen draw."""
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from .sample import draw_start
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def targets(sample: dict, products: Sequence[str], seconds: int = 5) -> dict:
